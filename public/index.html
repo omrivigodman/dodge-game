@@ -2,15 +2,48 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7fb">
   <title>התחמק</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="app">
-    <div id="hud">זמן: <span id="timer">0.00</span></div>
+  <main id="stage">
     <canvas id="board" width="360" height="540"></canvas>
-    <button id="startBtn" type="button">התחל</button>
+    <div id="hud" hidden>זמן: <span id="timer">0.00</span></div>
+
+    <!-- מסך פתיחה -->
+    <section class="screen" id="screen-start">
+      <h1>התחמק</h1>
+      <ul class="rules">
+        <li>גוררים את הדמות עם העכבר או האצבע.</li>
+        <li>מתחמקים מהכדורים שנופלים.</li>
+        <li>הניקוד הוא זמן ההישרדות בשניות.</li>
+      </ul>
+      <label for="nickname">הכינוי שלך</label>
+      <input id="nickname" type="text" maxlength="20" autocomplete="off" placeholder="לדוגמה: שחקן1">
+      <p id="nickError" class="error" role="alert" hidden></p>
+      <button id="startBtn" type="button">התחל</button>
+      <button id="toBoardBtn" type="button" class="secondary">לוח מובילים</button>
+    </section>
+
+    <!-- מסך סיום -->
+    <section class="screen" id="screen-end" hidden>
+      <h2>המשחק נגמר</h2>
+      <p class="big"><span id="finalTime">0.00</span> שניות</p>
+      <p>השיא שלי: <strong id="bestTime">0.00</strong></p>
+      <p id="saveStatus" class="muted"></p>
+      <button id="againBtn" type="button">שחק שוב</button>
+      <button id="endBoardBtn" type="button" class="secondary">לוח מובילים</button>
+    </section>
+
+    <!-- לוח מובילים -->
+    <section class="screen" id="screen-board" hidden>
+      <h2>לוח מובילים</h2>
+      <ol id="boardList" class="board"></ol>
+      <p id="boardStatus" class="muted"></p>
+      <button id="backBtn" type="button" class="secondary">חזרה</button>
+    </section>
   </main>
   <script src="game.js"></script>
 </body>

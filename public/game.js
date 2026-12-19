@@ -1,5 +1,5 @@
 /* התחמק – משחק, מסכים, שיא אישי ושמירת תוצאות ב-Firebase */
-import { ensureUser, saveScore } from "./firebase.js";
+import { ensureUser, saveScore, loadTopScores } from "./firebase.js";
 
 const W = 360;
 const H = 540;
@@ -153,11 +153,31 @@ function tryStart() {
   startGame();
 }
 
-/* ---------- לוח מובילים (מתמלא בשלב 5) ---------- */
-function showBoard() {
-  $("boardList").textContent = "";
-  $("boardStatus").textContent = "הלוח יתחבר בקרוב.";
+/* ---------- לוח מובילים ---------- */
+async function showBoard() {
+  const list = $("boardList");
+  const status = $("boardStatus");
+  list.textContent = "";
+  status.textContent = "טוען...";
   show("board");
+  try {
+    const top = await loadTopScores();
+    const me = (await ensureUser()).uid;
+    status.textContent = top.length ? "" : "עוד אין תוצאות. תהיה הראשון!";
+    for (const row of top) {
+      const li = document.createElement("li");
+      if (row.uid === me) li.className = "me";
+      const name = document.createElement("span");
+      name.textContent = row.nickname; /* textContent – מונע הזרקת HTML מכינוי */
+      const time = document.createElement("span");
+      time.textContent = Number(row.time).toFixed(2);
+      li.append(name, time);
+      list.append(li);
+    }
+  } catch (err) {
+    console.error(err);
+    status.textContent = "לא הצלחנו לטעון את הלוח.";
+  }
 }
 
 /* ---------- שליטה בעכבר ובמגע ---------- */

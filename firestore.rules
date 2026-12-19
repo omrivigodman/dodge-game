@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // לוח מובילים: כל אחד יכול לקרוא, רק משתמש מחובר יכול להוסיף תוצאה.
+    match /scores/{scoreId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'time', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'time', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 20
+        && request.resource.data.time is number
+        && request.resource.data.time > 0
+        && request.resource.data.time < 3600
+        && request.resource.data.createdAt == request.time;
+
+      // אין עדכון ואין מחיקה
+      allow update, delete: if false;
+    }
+
+    // כל השאר חסום
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

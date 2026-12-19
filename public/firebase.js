@@ -10,6 +10,10 @@ import {
   getFirestore,
   collection,
   addDoc,
+  getDocs,
+  query,
+  orderBy,
+  limit,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -48,6 +52,19 @@ export async function saveScore(nickname, time) {
     time,
     createdAt: serverTimestamp(),
   });
+}
+
+/* 10 התוצאות הטובות ביותר, תוצאה אחת לכל שחקן (הטובה ביותר שלו) */
+export async function loadTopScores() {
+  await ensureUser();
+  const q = query(collection(db, "scores"), orderBy("time", "desc"), limit(50));
+  const snap = await getDocs(q);
+  const bestByUid = new Map();
+  snap.forEach((doc) => {
+    const d = doc.data();
+    if (!bestByUid.has(d.uid)) bestByUid.set(d.uid, { uid: d.uid, nickname: d.nickname, time: d.time });
+  });
+  return [...bestByUid.values()].slice(0, 10);
 }
 
 export { db, auth };

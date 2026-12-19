@@ -1,6 +1,5 @@
-"use strict";
-
-/* התחמק – משחק, מסכים ושמירת שיא אישי (Firebase יתחבר בשלבים הבאים) */
+/* התחמק – משחק, מסכים, שיא אישי ושמירת תוצאות ב-Firebase */
+import { ensureUser, saveScore } from "./firebase.js";
 
 const W = 360;
 const H = 540;
@@ -122,8 +121,18 @@ function endGame() {
   onGameOver(time);
 }
 
-/* נקודת חיבור לשלב 4: שמירת התוצאה ב-Firestore */
-function onGameOver(time) {}
+/* שמירת התוצאה ב-Firestore, עם הודעת מצב לשחקן */
+async function onGameOver(time) {
+  const status = $("saveStatus");
+  status.textContent = "שומר תוצאה...";
+  try {
+    await saveScore(nickname, time);
+    status.textContent = "התוצאה נשמרה ✓";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "לא הצלחנו לשמור את התוצאה.";
+  }
+}
 
 /* ---------- כינוי ---------- */
 function validNickname(value) {
@@ -172,6 +181,8 @@ $("againBtn").addEventListener("click", startGame);
 $("toBoardBtn").addEventListener("click", showBoard);
 $("endBoardBtn").addEventListener("click", showBoard);
 $("backBtn").addEventListener("click", () => show(lastScreen));
+
+ensureUser().catch((err) => console.error("כניסה אנונימית נכשלה", err));
 
 $("nickname").value = nickname;
 resetState();

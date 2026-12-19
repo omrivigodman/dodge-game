@@ -4,6 +4,8 @@
 
 נבנה כמטלת כיתה ב-Claude Code בענן, עם GitHub לגרסאות ו-Firebase לכניסה אנונימית, לנתונים ולפרסום.
 
+**משחק חי:** https://dodge-game-88104.web.app
+
 ## איך משחקים
 1. מזינים כינוי ולוחצים "התחל".
 2. גוררים את הדמות עם העכבר או האצבע.
@@ -21,3 +23,8 @@ HTML, CSS ו-JavaScript בלבד, בלי ספריות. Firebase Authentication (
 
 ## פרטיות
 נאסף רק הכינוי שהשחקן בוחר. אין איסוף מידע אישי אחר.
+
+## פרסום
+```bash
+firebase deploy --only firestore:rules,hosting --project dodge-game-88104
+```
